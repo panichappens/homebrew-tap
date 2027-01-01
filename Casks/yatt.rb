@@ -1,6 +1,6 @@
 cask "yatt" do
-  version "1.3.0"
-  sha256 "fb2436c1851cc24538320fd647f3de72d59965240c5934ee00abeb747bd68fc8"
+  version "1.4.0"
+  sha256 "9393973ba7197223329d4352b28a9c8986de7c5e450546b889d2436ef2eb9d9a"
 
   url "https://github.com/panichappens/yet-another-tiny-terminal/releases/download/v#{version}/yatt-#{version}-arm64.dmg"
   name "yatt"
