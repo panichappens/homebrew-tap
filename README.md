@@ -6,6 +6,8 @@ Install [yatt](https://panichappens.github.io/yet-another-tiny-terminal/) on an 
 brew install --cask panichappens/tap/yatt
 ```
 
+The cask links the bundled CLI. Run `yatt .` to open a project, `yatt --ports` to inspect local listeners or `yatt --help` for all options.
+
 If you already installed yatt from a DMG, you can keep using its built-in updater. Avoid installing two copies.
 
 The current build uses an ad hoc signature and has no Apple notarization. macOS may block the first launch. Review [Apple’s instructions](https://support.apple.com/102445) and the [yatt installation guide](https://github.com/panichappens/yet-another-tiny-terminal#install).

@@ -1,6 +1,6 @@
 cask "yatt" do
-  version "1.1.0"
-  sha256 "82f337bbdbe1316f784f156d6eb748bdcd6ec25b37f9c0b0e9e71ee8f4095544"
+  version "1.2.0"
+  sha256 "17cdefcd3243bcab0984e0a435217fb4da9312ca1ff3dc8d29692028aec7189d"
 
   url "https://github.com/panichappens/yet-another-tiny-terminal/releases/download/v#{version}/yatt-#{version}-arm64.dmg"
   name "yatt"
@@ -13,6 +13,7 @@ cask "yatt" do
   depends_on macos: :sonoma
 
   app "yatt.app"
+  binary "#{appdir}/yatt.app/Contents/Resources/bin/yatt"
 
   caveats <<~EOS
     yatt requires Apple silicon and macOS 14.2 or later.
