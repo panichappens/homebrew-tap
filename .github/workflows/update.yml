@@ -1,0 +1,51 @@
+name: Sync yatt cask
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '23 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sync-yatt
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Check the latest stable yatt release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          upstream=panichappens/yet-another-tiny-terminal
+          tag=$(gh api "repos/$upstream/releases/latest" --jq .tag_name)
+          [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          if [[ "$GITHUB_EVENT_NAME" == schedule ]] && grep -Fxq "  version \"${tag#v}\"" Casks/yatt.rb; then
+            echo "Already at $tag"
+            exit 0
+          fi
+          name="yatt-${tag#v}-arm64.dmg"
+          dir="$RUNNER_TEMP/yatt-release"
+          gh release download "$tag" --repo "$upstream" --dir "$dir" \
+            --pattern appcast.xml --pattern "$name" --pattern "$name.sha256"
+          ruby scripts/update.rb "$tag" "$dir"
+          ruby -c Casks/yatt.rb
+      - name: Commit only a verified version and SHA-256
+        run: |
+          set -euo pipefail
+          if git diff --quiet -- Casks/yatt.rb; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- Casks/yatt.rb
+          git commit -m "Update yatt to the latest signed release"
+          git push origin HEAD:main
